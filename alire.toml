@@ -1,0 +1,20 @@
+name = "advent"
+description = "Advent of Code solutions"
+version = "0.1.0-dev"
+
+authors = ["Max Reznik"]
+maintainers = ["Max Reznik <reznikmm@gmail.com>"]
+maintainers-logins = ["reznikmm"]
+licenses = "Apache-2.0 WITH LLVM-exception"
+website = "https://github.com/reznikmm/advent-of-ada"
+tags = []
+
+[build-switches]
+development.optimization = ["-O0"]
+development.style_checks = ["-gnaty", "-gnaty-B"]
+development.contracts = "Yes"
+"*".debug_info = "Yes"
+"*".Ada_Version = "Ada2022"
+
+[[depends-on]]
+sparklib = "^16.1.0"
