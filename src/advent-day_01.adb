@@ -1,11 +1,13 @@
+with Ada.Containers;
 with Ada.Text_IO;
 
 with SPARK.Containers.Formal.Vectors;
 with SPARK.Containers.Formal.Ordered_Sets;
 
 procedure Advent.Day_01
---  with SPARK_Mode
+  with SPARK_Mode
 is
+   use type Ada.Containers.Count_Type;
 
    type Element_Count is range 0 .. 2000;
    subtype Element_Index is Element_Count range 1 .. Element_Count'Last;
@@ -30,14 +32,22 @@ is
    package Count_Sets is new SPARK.Containers.Formal.Ordered_Sets
      (Element_Type => Map_Item);
 
+   function Product (A, B, C : Element_Value) return Positive is
+     (Positive (A) * Positive (B) * Positive (C));
+
    Vector : Value_Vectors.Vector (2000);
 begin
-   while not Ada.Text_IO.End_Of_File loop
+   while not Ada.Text_IO.End_Of_File
+     and Value_Vectors.Length (Vector) < Vector.Capacity
+   loop
       declare
          Element : Element_Value;
       begin
          Value_IO.Get (Element);
          Value_Vectors.Append (Vector, Element);
+      exception
+         when Ada.Text_IO.Data_Error | Ada.Text_IO.End_Error =>
+            exit;
       end;
    end loop;
 
@@ -46,30 +56,37 @@ begin
         [others => 0];
       Set : Count_Sets.Set (999);
       Cursor : Count_Sets.Cursor;
-      Result : Positive;
+      A, B, C : Element_Value;
    begin
-      for Item of Vector loop
-         Counts (Item) := @ + 1;
+      for I in 1 .. Value_Vectors.Last_Index (Vector) loop
+         pragma Loop_Invariant (for all V in Counts'Range => Counts (V) < I);
+         Counts (Value_Vectors.Element (Vector, I)) := @ + 1;
       end loop;
 
       for J in Counts'Range when Counts (J) > 0 loop
-         Count_Sets.Insert (Set, (Counts (J), J));
+         pragma Loop_Invariant
+           (Count_Sets.Length (Set) < Ada.Containers.Count_Type (J));
+         Count_Sets.Include (Set, (Counts (J), J));
       end loop;
 
+      if Count_Sets.Length (Set) < 3 then
+         return;
+      end if;
+
       Cursor := Count_Sets.Last (Set);
-      Result := Positive (Count_Sets.Element (Set, Cursor).Value);
+      A := Count_Sets.Element (Set, Cursor).Value;
       Cursor := Count_Sets.Previous (Set, Cursor);
-      Result := @ * Positive (Count_Sets.Element (Set, Cursor).Value);
+      B := Count_Sets.Element (Set, Cursor).Value;
       Cursor := Count_Sets.Previous (Set, Cursor);
-      Result := @ * Positive (Count_Sets.Element (Set, Cursor).Value);
-      Ada.Text_IO.Put_Line (Result'Image);
+      C := Count_Sets.Element (Set, Cursor).Value;
+      Ada.Text_IO.Put_Line (Product (A, B, C)'Image);
 
       Cursor := Count_Sets.First (Set);
-      Result := Positive (Count_Sets.Element (Set, Cursor).Value);
+      A := Count_Sets.Element (Set, Cursor).Value;
       Cursor := Count_Sets.Next (Set, Cursor);
-      Result := @ * Positive (Count_Sets.Element (Set, Cursor).Value);
+      B := Count_Sets.Element (Set, Cursor).Value;
       Cursor := Count_Sets.Next (Set, Cursor);
-      Result := @ * Positive (Count_Sets.Element (Set, Cursor).Value);
-      Ada.Text_IO.Put_Line (Result'Image);
+      C := Count_Sets.Element (Set, Cursor).Value;
+      Ada.Text_IO.Put_Line (Product (A, B, C)'Image);
    end;
 end Advent.Day_01;
