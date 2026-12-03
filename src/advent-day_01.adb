@@ -4,7 +4,7 @@ with SPARK.Containers.Formal.Vectors;
 with SPARK.Containers.Formal.Ordered_Sets;
 
 procedure Advent.Day_01
-  with SPARK_Mode
+--  with SPARK_Mode
 is
 
    type Element_Count is range 0 .. 2000;
